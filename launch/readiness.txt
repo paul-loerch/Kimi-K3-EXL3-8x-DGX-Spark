@@ -1,0 +1,88 @@
+# readiness.txt -- what rank 0's log must (and must not) show before the K3 server counts as ready.
+# Read by launch/up.sh --wait. One rule per line:   <require|fail|info> <extended regular expression, as for grep -E>
+#   require  every rule must match somewhere in the log once "Application startup complete" has appeared
+#   fail     a match at any moment during the boot aborts the wait, and the matching line is printed
+#   info     printed once when seen; known noise, never a failure
+# @API_PORT@ is replaced by API_PORT from cluster.env. Blank lines and lines starting with # are ignored.
+# Written for config/recipe.env (release path, no speculation): every patch and plugin switch that is on must report itself.
+
+# -- the patched container started as intended
+require  \[recipe-entrypoint\] all patches applied
+fail     \[recipe-entrypoint\] FATAL
+fail     \[FAIL\] \[[0-9]+\]
+
+# -- the K3 environment check (patches/110-k3-check.sh) and the plugin in the engine process
+require  \[k3\] plugin entry point
+require  \[k3\] fingerprint ok
+require  \[k3\] exllamav3_ext ok
+require  \[OK\] \[110\] K3 plugin and ExLlamaV3 extension in place
+require  vllm_exl3_k3 [0-9.]+ registered \(quantization=exl3, load-format=k3pack\)
+require  \[k3\] KimiMoE rebound to Exl3KimiMoE
+require  decode-phase tail snapshots enabled
+require  \[k3pack\] loaded [0-9]+ parameters
+require  \[k3 pretune\] [0-9]+ launches
+fail     \[k3pack\] .*(error|ERROR|missing|unexpected)
+fail     k3pack load problems
+fail     Failed to load plugin
+fail     sched_patch .* not installed
+fail     ledger replay failed
+fail     ledger record failed
+fail     vllm_exl3_k3 was written and tested against
+
+# -- cache and engine
+require  GPU KV cache size: [0-9,]+ tokens
+
+# -- the API is up on the port from cluster.env
+require  Starting vLLM server on http://127\.0\.0\.1:@API_PORT@
+require  Application startup complete
+
+# -- anything below means the boot failed
+fail     invalid choice
+fail     Free memory on device .* less than desired GPU memory utilization
+fail     Engine core initialization failed
+fail     died unexpectedly
+fail     EngineDeadError
+fail     no kernel image
+fail     cudaFuncSetAttribute.*invalid argument
+fail     OutOfMemoryError
+fail     OutOfResources
+fail     NV_ERR_NO_MEMORY
+fail     NCCL (WARN|error)
+fail     Too many open files
+fail     Failed to initialize FlashInfer Allreduce
+fail     No common block size
+fail     Traceback \(most recent call last\)
+
+# -- known noise during a healthy boot
+info     No available shared memory broadcast block found in 60 seconds
+info     SymmMemCommunicator: Device capability 12\.1 not supported
+info     Custom collectives are disabled
+info     Unknown vLLM environment variable detected
+info     Using .* KDA prefill backend
+info     Using [A-Za-z0-9_]+ MLA prefill backend
+
+# -- patches 001 + 012 (shared-memory wait, one-shot all-reduce over NCCL)
+require  busy_loop_s = 0\.002
+require  \[patch-012\] one-shot all-reduce ACTIVE for group tp:0
+fail     \[patch-012\] one-shot all-reduce warm-up wrong
+
+# -- patch 018: RoCE one-shot / two-shot collectives (and they must never time out)
+require  \[OK\] \[018\] installed _gb10_roce\.py
+require  \[OK\] \[018\] installed _gb10_twoshot, proxy library
+require  \[patch-018\] RoCEnante ACTIVE for group tp:0
+require  \[patch-018\] two-shot all-reduce ACTIVE for group tp:0
+fail     \[patch-018\] RoCE (all-reduce|all-gather) warm-up wrong
+fail     \[patch-018\] two-shot all-reduce warm-up wrong
+fail     RoCE proxy failed
+fail     RoCE collective on rank [0-9]+ timed out
+fail     RoCE collectives must all be captured on one stream
+fail     GB10 two-shot (warm-up wrong|proxy failed|collective on rank)
+fail     failed to build the GB10 two-shot proxy
+fail     two-shot (proxy setup|all-reduce setup|queue-pair connect|all-reduce connect|proxy thread)
+
+# -- engine patches of this recipe and the diagnostics
+require  \[OK\] \[101\] DCP LSE allocated in fp32
+require  \[OK\] \[102\] fp8-KV stage-1 uses num_stages = 1
+require  \[OK\] \[032\] installed _memstats\.py
+require  \[OK\] \[042\] memsnap edit in place
+require  \[k3\] MLA latent-norm eps set to 1e-06 on 24 MLA layers

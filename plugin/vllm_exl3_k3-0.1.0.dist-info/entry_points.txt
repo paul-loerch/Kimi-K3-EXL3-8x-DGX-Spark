@@ -1,0 +1,2 @@
+[vllm.general_plugins]
+exl3_k3 = vllm_exl3_k3:register

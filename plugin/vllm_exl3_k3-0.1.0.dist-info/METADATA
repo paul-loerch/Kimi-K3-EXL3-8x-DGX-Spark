@@ -1,0 +1,4 @@
+Metadata-Version: 2.1
+Name: vllm-exl3-k3
+Version: 0.1.0
+Summary: EXL3 serving of Kimi K3 in vLLM (TP=8)

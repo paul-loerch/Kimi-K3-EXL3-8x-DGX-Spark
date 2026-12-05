@@ -1,0 +1,28 @@
+recipe_name: Kimi-K3-EXL3-8x-DGX-Spark
+model_hf: ilovex86/Kimi-K3-EXL3
+base_model_hf: moonshotai/Kimi-K3
+weights_pack: pack-dn6
+weights_avg_bpw: 1.960
+weights_gib_per_rank: 88.535
+cluster:
+  nodes: 8
+  hardware: NVIDIA DGX Spark (GB10, SM121, 128 GB unified memory)
+  fabric: 100 GbE RoCE (MTU 9000)
+  gpu_clock_cap_mhz: 2200
+engine:
+  base_image: dsv41-flash-sm121:n1
+  recipe_profile: g46-vis-1m
+  tp_size: 8
+  dcp_size: 8
+  max_model_len: 1048576
+  kv_cache_tokens: 1060226
+  speculative_k: 5
+  dspark_quant: mxfp8
+  vision_enabled: true
+certification:
+  gate64_gen_kl_lb: 0.00796
+  gate64_gen_top1: 0.9783
+  gate64_all_kl_lb: 0.01314
+  gate64_all_top1: 0.9632
+  vision_smoke: "5/5"
+status: certified_dn6_staged_for_release

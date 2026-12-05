@@ -1,0 +1,11 @@
+cluster.env
+.env
+*.pyc
+__pycache__/
+.DS_Store
+._*
+*.log
+*.pt
+*.bin
+*.safetensors
+runs/

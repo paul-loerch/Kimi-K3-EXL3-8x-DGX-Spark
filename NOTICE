@@ -1,0 +1,14 @@
+Kimi-K3 EXL3 on eight DGX Sparks -- serving recipe
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This repository contains NO model weights, NO container images, and NO third-party benchmark datasets.
+It contains deployment scripts, configuration recipes, SM121 CUDA kernel overlays, runtime patches, and documentation.
+
+Third-party software and terms:
+- Kimi-K3 (moonshotai/Kimi-K3) and its quantized derivative (ilovex86/Kimi-K3-EXL3):
+  Distributed separately on Hugging Face under Moonshot AI's original Kimi-K3 License.
+- vLLM (https://github.com/vllm-project/vllm): Apache License 2.0.
+- ExLlamaV3 (https://github.com/turboderp-org/exllamav3): MIT License.
+- FlashInfer (https://github.com/flashinfer-ai/flashinfer): Apache License 2.0.
+- NVIDIA CUTLASS / CuTe DSL: BSD-3-Clause License.
+- NVIDIA CUDA container components: NVIDIA license terms.
